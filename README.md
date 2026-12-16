@@ -8,7 +8,7 @@ A web app for the pilot study on the Russian trill [р] in Namibian learners. It
 3. check the microphone;
 4. record each word of the study list in its carrier phrase (*Я говорю …* / *Ek sê …*), twice, in random order: 48 recordings for learners, 32 for native speakers.
 
-Each person gets an automatic code (P01, P02… for learners, R01… for native speakers). No names are asked. If the page is closed, the same device resumes where it stopped. Learners with intermediate or fluent Afrikaans go into the "Oshiwambo + Afrikaans" group; the others go into the "no Afrikaans" group.
+Each person enters their name and gets an automatic code (P01, P02… for learners, R01… for native speakers). Names appear only in the researcher's participant list; scoring, results and exports use codes. If the page is closed, the same device resumes where it stopped. Learners with intermediate or fluent Afrikaans go into the "Oshiwambo + Afrikaans" group; the others go into the "no Afrikaans" group.
 
 **Researcher area (password).** At `https://<your-domain>/`:
 - **Participants:** copy the participant link, see who has recorded what, register someone in person, load or delete demo data.
@@ -32,7 +32,7 @@ Scoring scale: 0 = no tongue-tip contact ([л], [ɹ] or uvular); 1 = single tap;
 
 | Variable | Purpose |
 |---|---|
-| `APP_PASSWORD` | Password for the researcher area (required in production). The user name can be anything. |
+| `APP_PASSWORD` | Optional password for the researcher area. Leave it empty and the researcher area is open to anyone who knows the address. Set it to protect recordings and names. The user name can be anything. |
 | `STUDY_KEY` | Optional. The secret part of the participant link. If not set, a random key is created once and kept in `/data/study_key.txt`. Change it to close the link. |
 | `DATA_DIR` | Where the database and audio are stored (`/data` in Docker). |
 | `PORT` | Default 3000. |
@@ -66,7 +66,7 @@ Make the repository **private**.
 
 1. **+ New → Application**, then choose your GitHub repository and the `main` branch.
 2. **Build pack:** Dockerfile. **Port:** 3000.
-3. **Environment variables:** `APP_PASSWORD` (strong password). Optionally `STUDY_KEY`.
+3. **Environment variables:** optionally `APP_PASSWORD` (recommended) and `STUDY_KEY`.
 4. **Persistent storage:** add a volume mounted at **`/data`**. Without it, all recordings are lost at the next deployment.
 5. **Domain:** set a domain with HTTPS. The microphone does not work without HTTPS.
 6. Deploy. Open the domain, enter the password, and copy the participant link from the Participants tab.
@@ -75,7 +75,7 @@ Health check: `GET /healthz`.
 
 ## Data protection
 
-- Codes only. If you ever need to link a code to a person (for example to delete their recordings on request), keep that list offline.
+- Names are stored with each participant so you know who took part. They never appear in scoring, results or the CSV export. Without `APP_PASSWORD`, anyone who finds the address of the researcher area can see the names and play the recordings.
 - Recordings and the database stay on your server in `/data`. Back up the volume and delete it when the study ends, as stated in the consent text.
 - The consent text participants see is in `public/join.html`. Check it with your supervisor and adapt it to RUDN's requirements before sending the link.
 

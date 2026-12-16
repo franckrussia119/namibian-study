@@ -35,7 +35,7 @@ async function loadParticipants() {
   $('#participant-table tbody').innerHTML = rows
     .map(
       (p) => `<tr>
-        <td><strong>${esc(p.id)}</strong></td><td>${esc(CFG.groups[p.group_code])}</td><td>${esc(CFG.stages[p.stage])}</td>
+        <td><strong>${esc(p.id)}</strong></td><td>${esc(p.display_name)}</td><td>${esc(CFG.groups[p.group_code])}</td><td>${esc(CFG.stages[p.stage])}</td>
         <td>${esc(p.home_language)}</td><td>${esc(p.afrikaans_level)}</td>
         <td class="num">${esc(p.months_russian)}</td><td class="num">${esc(p.years_in_russia)}</td>
         <td>${esc({ link: 'Link', admin: 'In person', demo: 'DEMO' }[p.source] || p.source)}</td>

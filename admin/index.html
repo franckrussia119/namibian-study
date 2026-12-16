@@ -37,9 +37,10 @@
       <div class="row"><button id="demo-load">Load demo data</button><button id="demo-delete" class="danger">Delete demo data</button><span id="demo-msg" class="msg"></span></div>
 
       <h2>Register a participant in person</h2>
-      <p class="hint">Use codes only (P01, P02… for learners, R01… for native speakers). Never enter names.</p>
+      <p class="hint">Codes: P01, P02… for learners, R01… for native speakers. Names are shown only here; scoring, results and exports use codes.</p>
       <form id="participant-form" class="grid">
         <label>Code <input name="id" required placeholder="P01" maxlength="7"></label>
+        <label>Name <input name="display_name" maxlength="60"></label>
         <label>Group <select name="group_code" required></select></label>
         <label>Stage <select name="stage" required></select></label>
         <label>Home language <input name="home_language" placeholder="Oshiwambo"></label>
@@ -55,7 +56,7 @@
 
       <h2>Participants</h2>
       <table id="participant-table" class="data">
-        <thead><tr><th>Code</th><th>Group</th><th>Stage</th><th>Home language</th><th>Afrikaans</th><th>Months RU</th><th>Years in RU</th><th>Via</th><th>Recorded</th><th></th></tr></thead>
+        <thead><tr><th>Code</th><th>Name</th><th>Group</th><th>Stage</th><th>Home language</th><th>Afrikaans</th><th>Months RU</th><th>Years in RU</th><th>Via</th><th>Recorded</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
     </section>

@@ -1,11 +1,13 @@
 # Optional: run locally with Docker, or let Coolify use this file.
+# APP_PASSWORD is empty by default (researcher area open). Set it in Coolify to protect the researcher area.
 services:
   r-study:
     build: .
     ports:
       - "3000:3000"
     environment:
-      - APP_PASSWORD=${APP_PASSWORD:-change-me}
+      - APP_PASSWORD=${APP_PASSWORD:-}
+      - STUDY_KEY=${STUDY_KEY:-}
     volumes:
       - r-study-data:/data
     restart: unless-stopped

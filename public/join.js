@@ -58,7 +58,9 @@ document.querySelectorAll('input[name="role"]').forEach((r) =>
 $('#to-mic').addEventListener('click', async () => {
   const role = document.querySelector('input[name="role"]:checked')?.value;
   if (!role) return msg($('#q-msg'), 'Please choose one option. · Выберите вариант.', false);
-  const body = { key: KEY, consent: true, role };
+  const name = $('#name').value.trim();
+  if (!name) return msg($('#q-msg'), 'Please enter your name. · Введите имя.', false);
+  const body = { key: KEY, consent: true, role, name };
   if (role === 'learner') {
     Object.assign(body, {
       home_language: $('#home_language').value,

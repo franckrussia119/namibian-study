@@ -84,6 +84,7 @@ function addColumn(table, col, def) {
 addColumn('participants', 'is_demo', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('participants', 'source', "TEXT NOT NULL DEFAULT 'admin'");
 addColumn('participants', 'session_token', 'TEXT');
+addColumn('participants', 'display_name', 'TEXT');
 
 // ---------- Helpers ----------
 const ID_RE = /^[A-Z]{1,3}[0-9]{1,4}$/; // codes only, never names
@@ -174,6 +175,8 @@ app.post('/api/p/register', (req, res) => {
   if (b.key !== STUDY_KEY) return res.status(403).json({ error: 'This link is not valid.' });
   if (rateLimited(req.ip)) return res.status(429).json({ error: 'Too many registrations from this connection. Try again later.' });
   if (!b.consent) return res.status(400).json({ error: 'Please read and accept the consent statement.' });
+  const name = String(b.name || '').trim().slice(0, 60);
+  if (!name) return res.status(400).json({ error: 'Please enter your name. · Введите имя.' });
   let group;
   let stage;
   if (b.role === 'native') {
@@ -189,9 +192,9 @@ app.post('/api/p/register', (req, res) => {
   const id = nextCode(group === 'NATIVE' ? 'R' : 'P');
   const token = crypto.randomBytes(24).toString('hex');
   db.prepare(
-    `INSERT INTO participants (id, group_code, home_language, afrikaans_level, stage, months_russian, years_in_russia, consent, notes, is_demo, source, session_token)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL, 0, 'link', ?)`
-  ).run(id, group, (b.home_language || '').slice(0, 40) || null, b.afrikaans_level || null, stage, numOrNull(b.months_russian), numOrNull(b.years_in_russia), token);
+    `INSERT INTO participants (id, group_code, home_language, afrikaans_level, stage, months_russian, years_in_russia, consent, notes, is_demo, source, session_token, display_name)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL, 0, 'link', ?, ?)`
+  ).run(id, group, (b.home_language || '').slice(0, 40) || null, b.afrikaans_level || null, stage, numOrNull(b.months_russian), numOrNull(b.years_in_russia), token, name);
   res.json({ code: id, token });
 });
 
@@ -252,7 +255,7 @@ app.get('/api/config', (req, res) => {
 app.get('/api/participants', (req, res) => {
   const rows = db
     .prepare(
-      `SELECT p.id, p.group_code, p.home_language, p.afrikaans_level, p.stage, p.months_russian, p.years_in_russia,
+      `SELECT p.id, p.display_name, p.group_code, p.home_language, p.afrikaans_level, p.stage, p.months_russian, p.years_in_russia,
               p.is_demo, p.source, p.created_at, (SELECT COUNT(*) FROM tokens t WHERE t.participant_id = p.id) AS recorded
        FROM participants p WHERE p.is_demo = ? ORDER BY p.id`
     )
@@ -270,12 +273,13 @@ app.post('/api/participants', (req, res) => {
   const existing = db.prepare('SELECT is_demo FROM participants WHERE id = ?').get(id);
   if (existing && existing.is_demo) return res.status(400).json({ error: 'That code belongs to demo data.' });
   db.prepare(
-    `INSERT INTO participants (id, group_code, home_language, afrikaans_level, stage, months_russian, years_in_russia, consent, notes, is_demo, source)
-     VALUES (@id, @group_code, @home_language, @afrikaans_level, @stage, @months_russian, @years_in_russia, 1, @notes, 0, 'admin')
-     ON CONFLICT(id) DO UPDATE SET group_code=@group_code, home_language=@home_language, afrikaans_level=@afrikaans_level,
+    `INSERT INTO participants (id, display_name, group_code, home_language, afrikaans_level, stage, months_russian, years_in_russia, consent, notes, is_demo, source)
+     VALUES (@id, @display_name, @group_code, @home_language, @afrikaans_level, @stage, @months_russian, @years_in_russia, 1, @notes, 0, 'admin')
+     ON CONFLICT(id) DO UPDATE SET display_name=@display_name, group_code=@group_code, home_language=@home_language, afrikaans_level=@afrikaans_level,
        stage=@stage, months_russian=@months_russian, years_in_russia=@years_in_russia, notes=@notes`
   ).run({
     id,
+    display_name: String(b.display_name || '').trim().slice(0, 60) || null,
     group_code: b.group_code,
     home_language: b.home_language || null,
     afrikaans_level: b.afrikaans_level || null,

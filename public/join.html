@@ -19,11 +19,11 @@
       <p>This study looks at how speakers pronounce the Russian sound [р]. You will read about 30–50 short words aloud, one at a time, into your phone or computer microphone. It takes about 10–15 minutes.</p>
       <p class="ru">В исследовании изучается произношение русского звука [р]. Вы прочитаете вслух 30–50 коротких слов. Это займёт 10–15 минут.</p>
       <ul>
-        <li>Your name is not asked. You receive a code such as P07.</li>
+        <li>You enter your name so the researcher knows who took part. In the analysis your recordings are identified only by a code such as P07, and your name is never published.</li>
         <li>Recordings are stored on the researcher's server and used only for this study. Results are published anonymously.</li>
         <li>Taking part is voluntary. You can stop at any time and ask for your recordings to be deleted by giving your code to the researcher.</li>
       </ul>
-      <p class="ru">Имя не спрашивается. Записи используются только для исследования и публикуются анонимно. Участие добровольное.</p>
+      <p class="ru">Имя нужно только исследователю. В анализе записи обозначаются кодом, результаты публикуются анонимно. Участие добровольное.</p>
       <label class="check"><input type="checkbox" id="consent"> I have read this and agree to take part and to be recorded. · Я согласен(на) участвовать.</label>
       <button id="to-questions" class="primary">Continue · Далее</button>
     </section>
@@ -32,6 +32,7 @@
     <section id="step-questions" class="card step hidden">
       <h2>About you · О вас</h2>
       <div class="grid plain">
+        <label class="wide">Your name · Ваше имя <input id="name" maxlength="60" autocomplete="name"></label>
         <fieldset class="wide">
           <legend>Which describes you? · Кто вы?</legend>
           <div class="radios">
