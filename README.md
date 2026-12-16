@@ -6,7 +6,7 @@ A web app for the pilot study on the Russian trill [р] in Namibian learners. It
 1. read the information and give consent;
 2. answer five questions (learner or native speaker, home language, Afrikaans level, stage of study, months of Russian, years in Russia);
 3. check the microphone;
-4. record each word of the study list in its carrier phrase (*Я говорю …* / *Ek sê …*), twice, in random order: 48 recordings for learners, 32 for native speakers.
+4. record each word of the study list once in its carrier phrase (*Я говорю …* / *Ek sê …*), in random order: 12 recordings for learners (hard [р], soft [р'] and Afrikaans /r/, each in four positions), 8 for native speakers.
 
 Each person enters their name and gets an automatic code (P01, P02… for learners, R01… for native speakers). Names appear only in the researcher's participant list; scoring, results and exports use codes. If the page is closed, the same device resumes where it stopped. Learners with intermediate or fluent Afrikaans go into the "Oshiwambo + Afrikaans" group; the others go into the "no Afrikaans" group.
 
