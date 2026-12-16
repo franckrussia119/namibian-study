@@ -55,26 +55,37 @@ function cohenKappa(pairs) {
   return round((agree - expected) / (1 - expected), 3);
 }
 
-function computeResults(db, rater, rater2) {
-  const raters = db
-    .prepare('SELECT rater, COUNT(*) AS n FROM ratings GROUP BY rater ORDER BY rater')
-    .all();
+function listRaters(db, demo) {
+  return db
+    .prepare(
+      `SELECT r.rater, COUNT(*) AS n FROM ratings r JOIN tokens t ON t.id = r.token_id
+       JOIN participants p ON p.id = t.participant_id WHERE p.is_demo = ? GROUP BY r.rater ORDER BY r.rater`
+    )
+    .all(demo);
+}
+
+// demo = 0 for real data, 1 for the fictional demo dataset. The two are never mixed.
+function computeResults(db, rater, rater2, demo = 0) {
+  const raters = listRaters(db, demo);
 
   const rows = db
     .prepare(
       `SELECT t.id AS tokenId, t.word, t.lang, t.r_type AS rType, t.position,
-              p.id AS participant, p.group_code AS grp, p.stage,
+              p.id AS participant, p.group_code AS grp, p.stage, p.home_language AS homeLanguage,
               r.realisation, r.contacts, r.score
        FROM tokens t
        JOIN participants p ON p.id = t.participant_id
-       JOIN ratings r ON r.token_id = t.id AND r.rater = ?`
+       JOIN ratings r ON r.token_id = t.id AND r.rater = ?
+       WHERE p.is_demo = ?`
     )
-    .all(rater);
+    .all(rater, demo);
 
   const participantsByGroup = db
-    .prepare('SELECT group_code AS grp, COUNT(*) AS n FROM participants GROUP BY group_code')
-    .all();
-  const tokensRecorded = db.prepare('SELECT COUNT(*) AS n FROM tokens').get().n;
+    .prepare('SELECT group_code AS grp, COUNT(*) AS n FROM participants WHERE is_demo = ? GROUP BY group_code')
+    .all(demo);
+  const tokensRecorded = db
+    .prepare('SELECT COUNT(*) AS n FROM tokens t JOIN participants p ON p.id = t.participant_id WHERE p.is_demo = ?')
+    .get(demo).n;
 
   const groups = Object.keys(GROUPS);
   const of = (filter) => rows.filter(filter);
@@ -122,6 +133,7 @@ function computeResults(db, rater, rater2) {
       participant: id,
       group: mine[0].grp,
       stage: mine[0].stage,
+      homeLanguage: mine[0].homeLanguage,
       hardMean: hard.meanScore,
       softMean: soft.meanScore,
       afMean: af.meanScore,
@@ -137,9 +149,10 @@ function computeResults(db, rater, rater2) {
       .prepare(
         `SELECT a.realisation AS ra, b.realisation AS rb, a.score AS sa, b.score AS sb
          FROM ratings a JOIN ratings b ON a.token_id = b.token_id
-         WHERE a.rater = ? AND b.rater = ?`
+         JOIN tokens t ON t.id = a.token_id JOIN participants p ON p.id = t.participant_id
+         WHERE a.rater = ? AND b.rater = ? AND p.is_demo = ?`
       )
-      .all(rater, rater2);
+      .all(rater, rater2, demo);
     kappa = {
       raterA: rater,
       raterB: rater2,
@@ -151,6 +164,7 @@ function computeResults(db, rater, rater2) {
   }
 
   return {
+    demo: Boolean(demo),
     rater,
     raters,
     counts: { participantsByGroup, tokensRecorded, tokensRated: rows.length },
@@ -163,4 +177,4 @@ function computeResults(db, rater, rater2) {
   };
 }
 
-module.exports = { computeResults, cohenKappa, CATEGORY };
+module.exports = { computeResults, listRaters, cohenKappa, CATEGORY };

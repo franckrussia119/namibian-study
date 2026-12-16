@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pronunciation study · Исследование произношения</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="join">
+  <header>
+    <h1>Russian pronunciation study</h1>
+    <p class="sub">Исследование русского произношения · RUDN University</p>
+  </header>
+
+  <main>
+    <!-- Step 1: information and consent -->
+    <section id="step-consent" class="card step">
+      <h2>Welcome · Добро пожаловать</h2>
+      <p>This study looks at how speakers pronounce the Russian sound [р]. You will read about 30–50 short words aloud, one at a time, into your phone or computer microphone. It takes about 10–15 minutes.</p>
+      <p class="ru">В исследовании изучается произношение русского звука [р]. Вы прочитаете вслух 30–50 коротких слов. Это займёт 10–15 минут.</p>
+      <ul>
+        <li>Your name is not asked. You receive a code such as P07.</li>
+        <li>Recordings are stored on the researcher's server and used only for this study. Results are published anonymously.</li>
+        <li>Taking part is voluntary. You can stop at any time and ask for your recordings to be deleted by giving your code to the researcher.</li>
+      </ul>
+      <p class="ru">Имя не спрашивается. Записи используются только для исследования и публикуются анонимно. Участие добровольное.</p>
+      <label class="check"><input type="checkbox" id="consent"> I have read this and agree to take part and to be recorded. · Я согласен(на) участвовать.</label>
+      <button id="to-questions" class="primary">Continue · Далее</button>
+    </section>
+
+    <!-- Step 2: questionnaire -->
+    <section id="step-questions" class="card step hidden">
+      <h2>About you · О вас</h2>
+      <div class="grid plain">
+        <fieldset class="wide">
+          <legend>Which describes you? · Кто вы?</legend>
+          <div class="radios">
+            <label><input type="radio" name="role" value="learner"> I am learning Russian (Namibian student)</label>
+            <label><input type="radio" name="role" value="native"> Русский язык — мой родной</label>
+          </div>
+        </fieldset>
+        <div id="learner-fields" class="wide grid plain hidden">
+          <label>Home language (spoken at home as a child)
+            <select id="home_language">
+              <option value="">— choose —</option>
+              <option>Oshiwambo</option><option>Otjiherero</option><option>Khoekhoegowab</option><option>Rukwangali / other Kavango language</option>
+              <option>Silozi / other Zambezi language</option><option>Afrikaans</option><option>English</option><option>Other</option>
+            </select>
+          </label>
+          <label>How well do you speak Afrikaans?
+            <select id="afrikaans_level">
+              <option value="">— choose —</option><option>None</option><option>Basic</option><option>Intermediate</option><option>Fluent</option>
+            </select>
+          </label>
+          <label>Where are you in your studies?
+            <select id="stage">
+              <option value="">— choose —</option>
+              <option value="arrived">Just arrived in Russia</option>
+              <option value="prep_start">Beginning the preparatory faculty</option>
+              <option value="prep_done">Just finished the preparatory faculty</option>
+              <option value="over5">In Russia for more than 5 years</option>
+              <option value="namibia">Learning Russian in Namibia</option>
+            </select>
+          </label>
+          <label>How many months have you studied Russian? <input id="months_russian" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label>How many years have you lived in Russia? <input id="years_in_russia" type="number" min="0" step="0.5" inputmode="decimal"></label>
+        </div>
+      </div>
+      <p id="q-msg" class="msg"></p>
+      <button id="to-mic" class="primary">Continue · Далее</button>
+    </section>
+
+    <!-- Step 3: microphone check -->
+    <section id="step-mic" class="card step hidden">
+      <h2>Microphone check · Проверка микрофона</h2>
+      <p>Find a quiet place. Hold the phone or sit about 20–30 cm from the microphone. Say "hello" and watch the green bar.</p>
+      <p class="ru">Найдите тихое место. Скажите «привет» — зелёная полоска должна двигаться.</p>
+      <button id="mic-start" class="primary">Allow microphone · Включить микрофон</button>
+      <div class="meter big"><div id="mic-level"></div></div>
+      <p id="mic-msg" class="msg"></p>
+      <button id="to-record" class="primary" disabled>The bar moves – start · Начать</button>
+    </section>
+
+    <!-- Step 4: recording -->
+    <section id="step-record" class="card step hidden">
+      <div class="row space">
+        <span class="pill" id="code-pill"></span>
+        <span class="pill" id="progress-pill"></span>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <p class="hint">Press the red button, read the whole sentence aloud in a normal voice, then press it again. · Нажмите кнопку, прочитайте фразу, нажмите ещё раз.</p>
+      <div class="lang-tag" id="item-lang"></div>
+      <div class="prompt center"><span id="item-before"></span> <strong id="item-word"></strong><span id="item-after"></span></div>
+      <div class="meter"><div id="rec-level"></div></div>
+      <div class="center">
+        <button id="rec-btn" class="record">● Record · Запись</button>
+      </div>
+      <div class="row center">
+        <button id="listen" disabled>▶ Listen · Прослушать</button>
+        <button id="again" disabled>↺ Again · Заново</button>
+        <button id="save" class="primary" disabled>Save &amp; next · Далее</button>
+      </div>
+      <p id="rec-msg" class="msg center"></p>
+    </section>
+
+    <!-- Step 5: done -->
+    <section id="step-done" class="card step hidden">
+      <h2>Thank you! · Спасибо!</h2>
+      <p>All your recordings are saved. Your participant code is <strong id="done-code"></strong>. Keep it if you ever want your recordings deleted.</p>
+      <p class="ru">Все записи сохранены. Ваш код: <strong id="done-code-ru"></strong>.</p>
+    </section>
+
+    <p class="center"><button id="restart" class="linklike hidden">Not you? Start as a new participant</button></p>
+  </main>
+  <script src="/static/join.js"></script>
+</body>
+</html>

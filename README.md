@@ -1,14 +1,41 @@
 # [р] pilot study app
 
-A small web app for the pilot study on the Russian trill [р] in Namibian learners. It covers:
+A web app for the pilot study on the Russian trill [р] in Namibian learners. It has two parts.
 
-1. **Participants**: register each speaker by code (P01, R01…, never a name), with group, stage, home language, Afrikaans level, months of Russian study and years in Russia. Recording is blocked until written consent is ticked.
-2. **Record**: the browser records each word of Table 3 in its carrier phrase (*Я говорю …* / *Ek sê …*), in a random order fixed per participant, twice. Echo cancellation, noise suppression and automatic gain are switched off so the audio is suitable for phonetic analysis. Native speakers record the Russian words only (32 tokens); learners record Russian and Afrikaans (48 tokens).
-3. **Score (blind)**: raters see the word but not the participant or group. A zoomable waveform with slow playback helps count tongue-tip contacts; dragging on it measures duration. The 0–3 score is suggested from the realisation and contacts, and the rater can change it.
-4. **Results**: Table 2 (hard [р] by group), hard vs soft [р'], results by position with the Afrikaans baseline, results by stage, a per-participant comparison of Russian with the speaker's own Afrikaans /r/, and Cohen's kappa between two raters.
-5. **Export**: one CSV row per token and rating, plus all audio as a ZIP for Praat.
+**Participant link (no password).** You send participants one link: `https://<your-domain>/join/<study key>`. On their phone or computer they:
+1. read the information and give consent;
+2. answer five questions (learner or native speaker, home language, Afrikaans level, stage of study, months of Russian, years in Russia);
+3. check the microphone;
+4. record each word of the study list in its carrier phrase (*Я говорю …* / *Ek sê …*), twice, in random order: 48 recordings for learners, 32 for native speakers.
+
+Each person gets an automatic code (P01, P02… for learners, R01… for native speakers). No names are asked. If the page is closed, the same device resumes where it stopped. Learners with intermediate or fluent Afrikaans go into the "Oshiwambo + Afrikaans" group; the others go into the "no Afrikaans" group.
+
+**Researcher area (password).** At `https://<your-domain>/`:
+- **Participants:** copy the participant link, see who has recorded what, register someone in person, load or delete demo data.
+- **Record:** record a participant yourself during an in-person session.
+- **Score:** blind scoring. Raters see the word but not the participant or group. The page has a zoomable waveform, half-speed playback and drag-to-measure duration. The 0–3 score is suggested from the realisation and the number of contacts.
+- **Results:** Table 2 (hard [р] by group), hard vs soft [р'], results by position with the Afrikaans baseline, by stage of study, per participant (Russian vs own Afrikaans /r/), and Cohen's kappa between two raters.
+- **Export:** a CSV with one row per token and rating, and all audio as a ZIP for Praat.
 
 Scoring scale: 0 = no tongue-tip contact ([л], [ɹ] or uvular); 1 = single tap; 2 = trill with two contacts; 3 = trill with three or more contacts.
+
+## Demo data
+
+"Load demo data" creates 9 **fictional** participants (D01–D09), synthetic recordings and two invented raters (DEMO1, DEMO2), so that you can try scoring and see the results tables. Demo data:
+- are flagged in the database and never mixed with real data;
+- appear only when "Dataset" is set to DEMO, under an orange warning banner;
+- export only as files named `DEMO_fictional_…`.
+
+**Never report demo numbers.** Delete the demo data before the real study ("Delete demo data"); real data are not affected.
+
+## Configuration
+
+| Variable | Purpose |
+|---|---|
+| `APP_PASSWORD` | Password for the researcher area (required in production). The user name can be anything. |
+| `STUDY_KEY` | Optional. The secret part of the participant link. If not set, a random key is created once and kept in `/data/study_key.txt`. Change it to close the link. |
+| `DATA_DIR` | Where the database and audio are stored (`/data` in Docker). |
+| `PORT` | Default 3000. |
 
 The word list, groups and stages are in `src/config.js`.
 
@@ -17,10 +44,10 @@ The word list, groups and stages are in `src/config.js`.
 ```bash
 npm install
 APP_PASSWORD=choose-a-password npm start
-# open http://localhost:3000 (user name: anything, password: the one above)
+# researcher area: http://localhost:3000   participant link: printed in the console
 ```
 
-Browsers allow microphone access only on `localhost` or over HTTPS.
+Browsers allow the microphone only on `localhost` or over HTTPS.
 
 ## Put it on GitHub
 
@@ -33,27 +60,28 @@ git remote add origin https://github.com/<your-account>/r-trill-study.git
 git push -u origin main
 ```
 
-Make the repository **private**. The code holds no recordings, but there is no reason to publish it.
+Make the repository **private**.
 
 ## Deploy on Coolify
 
-1. In Coolify: **+ New → Application → Private Repository (with GitHub App)** or **Public Repository**, and choose this repository and the `main` branch.
+1. **+ New → Application**, then choose your GitHub repository and the `main` branch.
 2. **Build pack:** Dockerfile. **Port:** 3000.
-3. **Environment variables:** add `APP_PASSWORD` with a strong password.
-4. **Persistent storage:** add a volume mounted at `/data`. The database and every recording are kept there. Without it, all data are lost at the next deployment.
-5. **Domain:** set a domain and keep HTTPS on, because the microphone does not work without HTTPS.
-6. Deploy, then open the domain. The browser asks for the password; the user name can be anything.
+3. **Environment variables:** `APP_PASSWORD` (strong password). Optionally `STUDY_KEY`.
+4. **Persistent storage:** add a volume mounted at **`/data`**. Without it, all recordings are lost at the next deployment.
+5. **Domain:** set a domain with HTTPS. The microphone does not work without HTTPS.
+6. Deploy. Open the domain, enter the password, and copy the participant link from the Participants tab.
 
 Health check: `GET /healthz`.
 
 ## Data protection
 
-- Use participant codes only. Keep the list linking codes to names on paper or offline, never in this app.
-- Recordings and the database stay on your server in `/data`. Back up that volume (Coolify can schedule backups) and delete it when the study ends, as described in your consent form.
-- Raters work blind to group and participant.
+- Codes only. If you ever need to link a code to a person (for example to delete their recordings on request), keep that list offline.
+- Recordings and the database stay on your server in `/data`. Back up the volume and delete it when the study ends, as stated in the consent text.
+- The consent text participants see is in `public/join.html`. Check it with your supervisor and adapt it to RUDN's requirements before sending the link.
 
 ## Notes on method
 
-- The waveform is a help for counting contacts, not a replacement for Praat. Check uncertain tokens in Praat using the ZIP export.
+- The waveform helps with counting contacts; confirm uncertain tokens in Praat using the ZIP export.
 - Re-recording a word replaces its audio and deletes earlier ratings of that token.
+- Remote recordings vary in microphone and room. Ask participants to use a quiet room and, ideally, the same type of device; mention this as a limitation.
 - With a few participants per stage, the stage table is descriptive, not a statistical test.

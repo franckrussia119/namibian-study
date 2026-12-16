@@ -15,6 +15,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY package.json server.js ./
 COPY src ./src
 COPY public ./public
+COPY admin ./admin
 RUN mkdir -p /data && chown -R node:node /data /app
 USER node
 EXPOSE 3000

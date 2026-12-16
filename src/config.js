@@ -58,6 +58,7 @@ const STAGES = {
   prep_start: 'Beginning the preparatory faculty',
   prep_done: 'Just completed the preparatory faculty',
   over5: 'In Russia for more than 5 years',
+  namibia: 'Learning Russian in Namibia',
   native: 'Native speaker (not applicable)',
 };
 
