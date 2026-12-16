@@ -1,0 +1,13 @@
+# Optional: run locally with Docker, or let Coolify use this file.
+services:
+  r-study:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - APP_PASSWORD=${APP_PASSWORD:-change-me}
+    volumes:
+      - r-study-data:/data
+    restart: unless-stopped
+volumes:
+  r-study-data:

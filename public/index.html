@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[р] study – Namibian learners of Russian</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>[р] pilot study</h1>
+    <p class="sub">Namibian learners of Russian · recording, blind scoring and results</p>
+    <nav>
+      <button data-view="participants" class="active">1. Participants</button>
+      <button data-view="record">2. Record</button>
+      <button data-view="score">3. Score</button>
+      <button data-view="results">4. Results</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Participants -->
+    <section id="view-participants" class="view active">
+      <h2>Register a participant</h2>
+      <p class="hint">Use codes only (P01, P02… for learners, R01… for native speakers). Never enter names.</p>
+      <form id="participant-form" class="grid">
+        <label>Code <input name="id" required placeholder="P01" maxlength="7"></label>
+        <label>Group <select name="group_code" required></select></label>
+        <label>Stage <select name="stage" required></select></label>
+        <label>Home language <input name="home_language" placeholder="Oshiwambo"></label>
+        <label>Afrikaans level <select name="afrikaans_level">
+          <option value="">—</option><option>None</option><option>Basic</option><option>Intermediate</option><option>Fluent</option>
+        </select></label>
+        <label>Months of Russian study <input name="months_russian" type="number" min="0" step="1"></label>
+        <label>Years in Russia <input name="years_in_russia" type="number" min="0" step="0.1"></label>
+        <label class="wide">Notes <input name="notes" placeholder="Optional"></label>
+        <label class="wide check"><input type="checkbox" name="consent"> The participant has signed the written consent form (recording and anonymous publication).</label>
+        <div class="wide"><button type="submit" class="primary">Save participant</button> <span id="participant-msg" class="msg"></span></div>
+      </form>
+
+      <h2>Participants</h2>
+      <table id="participant-table" class="data">
+        <thead><tr><th>Code</th><th>Group</th><th>Stage</th><th>Home language</th><th>Afrikaans</th><th>Months RU</th><th>Years in RU</th><th>Recorded</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Record -->
+    <section id="view-record" class="view">
+      <h2>Record</h2>
+      <p class="hint">Quiet room, same microphone, 20–30 cm from the mouth. The participant reads each word in the carrier phrase. Words appear in random order.</p>
+      <div class="row">
+        <label>Participant <select id="rec-participant"></select></label>
+        <span id="rec-progress" class="pill"></span>
+      </div>
+      <div id="rec-card" class="card hidden">
+        <div class="lang-tag" id="rec-lang"></div>
+        <div class="prompt"><span id="rec-before"></span> <strong id="rec-word"></strong><span id="rec-after"></span></div>
+        <div class="meta" id="rec-meta"></div>
+        <div class="meter"><div id="rec-level"></div></div>
+        <div class="row">
+          <button id="rec-start" class="primary">● Record</button>
+          <button id="rec-stop" disabled>■ Stop</button>
+          <button id="rec-play" disabled>▶ Listen</button>
+          <button id="rec-save" class="primary" disabled>Save &amp; next</button>
+          <button id="rec-skip">Skip</button>
+        </div>
+        <p id="rec-msg" class="msg"></p>
+      </div>
+      <div id="rec-list" class="chips"></div>
+    </section>
+
+    <!-- Score -->
+    <section id="view-score" class="view">
+      <h2>Blind scoring</h2>
+      <p class="hint">Participant codes and groups are hidden. Use the waveform: a tap shows one brief closure, a trill two or more. Drag on the waveform to measure duration. Confirm uncertain tokens in Praat.</p>
+      <div class="row">
+        <label>Rater code <input id="rater" placeholder="R1" maxlength="20"></label>
+        <label class="check"><input type="checkbox" id="only-unrated" checked> Only unrated</label>
+        <button id="score-load">Load tokens</button>
+        <span id="score-progress" class="pill"></span>
+      </div>
+      <div id="score-card" class="card hidden">
+        <div class="row space">
+          <div><span class="pill" id="score-number"></span> <strong id="score-word" class="big"></strong> <span id="score-meta" class="meta"></span></div>
+          <div class="row">
+            <button id="prev-token">← Prev</button>
+            <button id="next-token">Next →</button>
+          </div>
+        </div>
+        <canvas id="wave" height="180"></canvas>
+        <div class="row">
+          <button id="play" class="primary">▶ Play</button>
+          <button id="play-slow">▶ 0.5×</button>
+          <button id="play-sel">▶ Selection</button>
+          <label>Zoom <input id="zoom" type="range" min="1" max="40" value="1"></label>
+          <label>Scroll <input id="scroll" type="range" min="0" max="1000" value="0"></label>
+          <span id="sel-info" class="meta"></span>
+        </div>
+        <form id="rating-form" class="grid">
+          <fieldset class="wide"><legend>Realisation</legend><div id="realisations" class="radios"></div></fieldset>
+          <label>Tongue-tip contacts <input name="contacts" type="number" min="0" max="10"></label>
+          <label>Duration (ms) <input name="duration_ms" type="number" min="0" step="1"></label>
+          <label>Score 0–3 <select name="score" required>
+            <option value="">—</option>
+            <option value="0">0 – no tongue-tip contact</option>
+            <option value="1">1 – single tap</option>
+            <option value="2">2 – trill, two contacts</option>
+            <option value="3">3 – trill, three or more contacts</option>
+          </select></label>
+          <label class="wide">Notes <input name="notes" placeholder="Optional"></label>
+          <div class="wide"><button type="submit" class="primary">Save rating &amp; next</button> <span id="score-msg" class="msg"></span></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="view-results" class="view">
+      <h2>Results</h2>
+      <div class="row">
+        <label>Rater <select id="res-rater"></select></label>
+        <label>Second rater (kappa) <select id="res-rater2"><option value="">—</option></select></label>
+        <button id="res-load">Calculate</button>
+        <a class="button" href="/api/export/tokens.csv">Download CSV</a>
+        <a class="button" href="/api/export/audio.zip">Download audio (ZIP)</a>
+      </div>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <footer>Data stay on this server. Codes only, no names. Raters work blind to group.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
